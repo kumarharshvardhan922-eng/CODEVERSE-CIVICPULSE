@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicPulse — Log In</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header id="site-navbar" class="navbar"></header>
+
+  <main class="container">
+    <section class="card" style="max-width: 480px; margin: 1.5rem auto;">
+      <h1 data-i18n="auth.loginTitle">Log In to CivicPulse</h1>
+      <div id="login-alert"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="email" data-i18n="auth.email">Email Address</label>
+          <input id="email" name="email" type="email" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="password" data-i18n="auth.password">Password</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password">
+        </div>
+        <button type="submit" id="login-submit" class="btn" data-i18n="auth.submitLogin">Log In</button>
+      </form>
+
+      <p class="muted" style="margin-top: 1rem;">
+        <span data-i18n="auth.noAccount">Need an account?</span>
+        <a href="./signup.html" data-i18n="nav.signup">Sign Up</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="../config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    (async function () {
+      await window.CivicAuth.initPage({ requireAuth: false });
+      const form = document.getElementById('login-form');
+      const alertBox = document.getElementById('login-alert');
+      const submitBtn = document.getElementById('login-submit');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        window.CivicUI.clearNode(alertBox);
+        submitBtn.disabled = true;
+        try {
+          const email = document.getElementById('email').value.trim();
+          const password = document.getElementById('password').value;
+          await window.CivicApi.apiFetch('/auth/login', {
+            method: 'POST',
+            body: { email, password },
+            redirectOn401: false,
+          });
+          window.location.href = '../index.html';
+        } catch (err) {
+          window.CivicUI.showAlert(alertBox, err.message, 'error');
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

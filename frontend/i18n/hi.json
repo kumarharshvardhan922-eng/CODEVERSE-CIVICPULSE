@@ -1,0 +1,93 @@
+{
+  "appName": "सिविकपल्स",
+  "nav": {
+    "feed": "वार्ड फ़ीड",
+    "scorecard": "वार्ड स्कोरकार्ड",
+    "reportNew": "समस्या दर्ज करें",
+    "profile": "प्रोफ़ाइल",
+    "authority": "अधिकारी कतार",
+    "stakeholder": "हितधारक विश्लेषण",
+    "admin": "प्रशासन",
+    "notifications": "सूचनाएँ",
+    "login": "लॉग इन",
+    "signup": "साइन अप",
+    "logout": "लॉग आउट"
+  },
+  "feed": {
+    "heading": "आपके वार्ड की नागरिक समस्याएँ",
+    "areaLabel": "वार्ड / क्षेत्र",
+    "allAreas": "सभी वार्ड",
+    "categoryLabel": "श्रेणी",
+    "allCategories": "सभी श्रेणियाँ",
+    "sortLabel": "क्रम",
+    "sortLatest": "नवीनतम",
+    "sortProminent": "प्रमुख",
+    "loading": "रिपोर्ट लोड हो रही हैं...",
+    "empty": "चयनित फ़िल्टर से कोई रिपोर्ट नहीं मिली।",
+    "error": "रिपोर्ट लोड नहीं हो सकीं। कृपया पुनः प्रयास करें।",
+    "popularUnreviewed": "लोकप्रिय — असमीक्षित",
+    "supports": "समर्थन",
+    "comments": "टिप्पणियाँ",
+    "shares": "साझा",
+    "prev": "पिछला",
+    "next": "अगला",
+    "viewIssue": "विवरण देखें"
+  },
+  "credibility": {
+    "UNREVIEWED": "असमीक्षित",
+    "SUPPORTED": "समर्थित",
+    "DISPUTED": "विवादित"
+  },
+  "auth": {
+    "loginTitle": "सिविकपल्स में लॉग इन करें",
+    "signupTitle": "नागरिक खाता बनाएँ",
+    "email": "ईमेल पता",
+    "password": "पासवर्ड",
+    "name": "पूरा नाम",
+    "phone": "फ़ोन (वैकल्पिक)",
+    "ward": "आपका वार्ड / क्षेत्र",
+    "passwordHint": "कम से कम 8 अक्षर, बड़े-छोटे अक्षर, अंक और चिह्न सहित।",
+    "submitLogin": "लॉग इन करें",
+    "submitSignup": "खाता बनाएँ",
+    "noAccount": "खाता नहीं है?",
+    "haveAccount": "पहले से खाता है?"
+  },
+  "reportNew": {
+    "title": "नई नागरिक समस्या दर्ज करें",
+    "fieldTitle": "समस्या का शीर्षक",
+    "fieldDesc": "विवरण",
+    "fieldCategory": "श्रेणी",
+    "fieldArea": "वार्ड / क्षेत्र",
+    "fieldImage": "पहले का प्रमाण फ़ोटो (JPEG, PNG, या WebP, अधिकतम 5 MB)",
+    "submit": "रिपोर्ट जमा करें",
+    "submitting": "जमा हो रहा है..."
+  },
+  "issue": {
+    "loading": "समस्या का विवरण लोड हो रहा है...",
+    "timeline": "स्थिति समयरेखा",
+    "evidence": "प्रमाण गैलरी",
+    "comments": "समुदाय की टिप्पणियाँ",
+    "addComment": "टिप्पणी जोड़ें",
+    "support": "समर्थन",
+    "share": "साझा करें",
+    "validateConfirm": "सत्यापित करें: समस्या मौजूद है",
+    "validateDispute": "सत्यापित करें: दावा विवादित",
+    "flag": "रिपोर्ट फ़्लैग करें",
+    "confirmFix": "सुधार की पुष्टि करें",
+    "disputeFix": "सुधार पर विवाद करें",
+    "reopen": "समस्या पुनः खोलें",
+    "endorsements": "संस्थागत समर्थन"
+  },
+  "profile": {
+    "title": "मेरी प्रोफ़ाइल",
+    "myReports": "मेरी दर्ज रिपोर्टें",
+    "roleRequestTitle": "अधिकारी या हितधारक भूमिका अनुरोध",
+    "notificationsTitle": "सूचनाएँ",
+    "notificationsPlaceholder": "सूचना फ़ीड सूचनाएँ पृष्ठ पर उपलब्ध है।"
+  },
+  "errors": {
+    "network": "नेटवर्क त्रुटि: सिविकपल्स सर्वर से संपर्क नहीं हो सका।",
+    "forbidden": "आपको इस क्रिया की अनुमति नहीं है।",
+    "rateLimited": "बहुत अधिक अनुरोध। कृपया थोड़ी देर बाद प्रयास करें।"
+  }
+}

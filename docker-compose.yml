@@ -1,0 +1,51 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: "4000"
+      NODE_ENV: "development"
+      MONGODB_URI: "mongodb://mongo:27017/civicpulse"
+      FRONTEND_URL: "http://localhost:3000"
+      ACCESS_TOKEN_SECRET: "${ACCESS_TOKEN_SECRET:-local-dev-access-secret-change-in-prod}"
+      SESSION_SECRET: "${SESSION_SECRET:-local-dev-session-secret-change-in-prod}"
+      UPLOAD_PROVIDER: "local"
+      UPLOAD_DIRECTORY: "/app/uploads"
+      MAX_UPLOAD_MB: "5"
+      RANKING_DECAY_EXPONENT: "1.5"
+    volumes:
+      - backend_uploads:/app/uploads
+
+  frontend:
+    image: nginx:alpine
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+
+volumes:
+  mongo_data:
+  backend_uploads:

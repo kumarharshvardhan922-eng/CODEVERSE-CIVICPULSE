@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "buildCommand": "node scripts/write-config.js",
+  "outputDirectory": ".",
+  "cleanUrls": false,
+  "trailingSlash": false
+}

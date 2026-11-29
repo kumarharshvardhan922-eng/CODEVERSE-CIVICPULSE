@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: civicpulse-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: MONGODB_URI
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: UPLOAD_PROVIDER
+        value: local
+      - key: UPLOAD_DIRECTORY
+        value: ./uploads
+      - key: MAX_UPLOAD_MB
+        value: 5
+      - key: RANKING_DECAY_EXPONENT
+        value: 1.5
+      - key: ACK_SLA_HOURS
+        value: 72
+      - key: RESOLVE_SLA_DAYS
+        value: 7
+      - key: ESCALATE_COMMISSIONER_DAYS
+        value: 15
+      - key: EMAIL_DELIVERY_ENABLED
+        value: "false"

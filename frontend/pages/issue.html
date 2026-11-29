@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicPulse — Issue Details</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header id="site-navbar" class="navbar"></header>
+
+  <main class="container">
+    <div id="issue-alert"></div>
+    <section id="issue-detail" class="card">
+      <p class="muted" data-i18n="issue.loading">Loading issue details...</p>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 data-i18n="issue.evidence">Evidence Gallery</h2>
+        <div id="evidence-gallery" class="evidence-grid"></div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="issue.timeline">Status Timeline</h2>
+        <ul id="status-timeline" class="timeline"></ul>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 data-i18n="issue.endorsements">Organisation Endorsements</h2>
+      <div id="endorsements-list"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="issue.comments">Community Comments</h2>
+      <form id="comment-form" class="form-group hidden">
+        <label for="comment-body" data-i18n="issue.addComment">Post Comment</label>
+        <textarea id="comment-body" required minlength="1" maxlength="1000"></textarea>
+        <button type="submit" class="btn btn-sm" style="margin-top: 0.5rem;" data-i18n="issue.addComment">Post Comment</button>
+      </form>
+      <div id="comments-list"></div>
+    </section>
+  </main>
+
+  <script src="../config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    (async function () {
+      const user = await window.CivicAuth.initPage({ requireAuth: false });
+      const { el, clearNode, credibilityBadge, statusBadge, formatDate, showAlert } = window.CivicUI;
+      const { apiFetch, resolveMediaUrl } = window.CivicApi;
+      const t = window.CivicI18n.t;
+
+      const params = new URLSearchParams(window.location.search);
+      const reportId = params.get('id');
+      const alertBox = document.getElementById('issue-alert');
+      const detailBox = document.getElementById('issue-detail');
+      const galleryBox = document.getElementById('evidence-gallery');
+      const timelineBox = document.getElementById('status-timeline');
+      const endorsementsBox = document.getElementById('endorsements-list');
+      const commentsBox = document.getElementById('comments-list');
+      const commentForm = document.getElementById('comment-form');
+
+      if (!reportId) {
+        showAlert(alertBox, 'Missing report id parameter.', 'error');
+        return;
+      }
+
+      async function runAction(fn) {
+        clearNode(alertBox);
+        try {
+          await fn();
+          await loadAll();
+        } catch (err) {
+          showAlert(alertBox, err.message, 'error');
+        }
+      }
+
+      function renderDetail(report) {
+        clearNode(detailBox);
+        const badges = el('div', { className: 'meta-row' }, [
+          statusBadge(report.status),
+          credibilityBadge(report.credibility?.state),
+          el('span', { className: 'badge badge-unreviewed', text: report.category }),
+        ]);
+
+        const meta = el('div', { className: 'meta-row muted' }, [
+          el('span', { text: `Credibility score: ${(report.credibility?.score ?? 0).toFixed(2)}` }),
+          el('span', { text: `· Resolution confidence: ${(report.resolution?.confidence ?? 0).toFixed(2)}` }),
+          el('span', { text: `· Supports: ${report.engagement?.supportCount ?? 0}` }),
+          el('span', { text: `· Shares: ${report.engagement?.shareCount ?? 0}` }),
+          el('span', { text: `· ${report.area ? `Ward ${report.area.wardNumber}: ${report.area.name}` : ''}` }),
+        ]);
+
+        detailBox.appendChild(badges);
+        detailBox.appendChild(el('h1', { text: report.title }));
+        detailBox.appendChild(el('p', { text: report.description }));
+        detailBox.appendChild(meta);
+
+        if (user) {
+          const actions = el('div', { className: 'meta-row', style: 'margin-top: 0.75rem;' });
+
+          actions.appendChild(
+            el('button', {
+              type: 'button',
+              className: 'btn btn-sm',
+              text: `${t('issue.support')} (${report.engagement?.supportCount ?? 0})`,
+              onClick: () =>
+                runAction(() => apiFetch(`/reports/${reportId}/support`, { method: 'POST' })),
+            })
+          );
+
+          actions.appendChild(
+            el('button', {
+              type: 'button',
+              className: 'btn btn-secondary btn-sm',
+              text: `${t('issue.share')} (${report.engagement?.shareCount ?? 0})`,
+              onClick: () =>
+                runAction(() => apiFetch(`/reports/${reportId}/share`, { method: 'POST' })),
+            })
+          );
+
+          const isSameAreaCitizen =
+            user.role === 'user' &&
+            user.areaId === report.areaId &&
+            report.createdBy?.id !== user.id;
+
+          if (isSameAreaCitizen) {
+            actions.appendChild(
+              el('button', {
+                type: 'button',
+                className: 'btn btn-secondary btn-sm',
+                text: t('issue.validateConfirm'),
+                onClick: () =>
+                  runAction(() =>
+                    apiFetch(`/reports/${reportId}/validate`, {
+                      method: 'POST',
+                      body: { kind: 'CONFIRMS_ISSUE' },
+                    })
+                  ),
+              })
+            );
+            actions.appendChild(
+              el('button', {
+                type: 'button',
+                className: 'btn btn-secondary btn-sm',
+                text: t('issue.validateDispute'),
+                onClick: () =>
+                  runAction(() =>
+                    apiFetch(`/reports/${reportId}/validate`, {
+                      method: 'POST',
+                      body: { kind: 'DISPUTES_ISSUE' },
+                    })
+                  ),
+              })
+            );
+          }
+
+          if (
+            user.role === 'user' &&
+            report.status === 'PENDING_CONFIRMATION' &&
+            (user.areaId === report.areaId || report.createdBy?.id === user.id)
+          ) {
+            actions.appendChild(
+              el('button', {
+                type: 'button',
+                className: 'btn btn-sm',
+                text: t('issue.confirmFix'),
+                onClick: () =>
+                  runAction(() =>
+                    apiFetch(`/reports/${reportId}/verify-resolution`, {
+                      method: 'POST',
+                      body: { note: 'Confirmed via CivicPulse UI' },
+                    })
+                  ),
+              })
+            );
+            actions.appendChild(
+              el('button', {
+                type: 'button',
+                className: 'btn btn-danger btn-sm',
+                text: t('issue.disputeFix'),
+                onClick: () =>
+                  runAction(() =>
+                    apiFetch(`/reports/${reportId}/dispute`, {
+                      method: 'POST',
+                      body: { reason: 'Issue is still unresolved on site.' },
+                    })
+                  ),
+              })
+            );
+          }
+
+          if (
+            report.status === 'VERIFIED_RESOLVED' &&
+            (user.role === 'user' || user.role === 'authority')
+          ) {
+            actions.appendChild(
+              el('button', {
+                type: 'button',
+                className: 'btn btn-warn btn-sm',
+                text: t('issue.reopen'),
+                onClick: () =>
+                  runAction(() =>
+                    apiFetch(`/reports/${reportId}/reopen`, {
+                      method: 'POST',
+                      body: { reason: 'Issue recurred after closure.' },
+                    })
+                  ),
+              })
+            );
+          }
+
+          if (user.role === 'stakeholder') {
+            actions.appendChild(
+              el('button', {
+                type: 'button',
+                className: 'btn btn-secondary btn-sm',
+                text: 'Endorse as Organisation',
+                onClick: () =>
+                  runAction(() =>
+                    apiFetch(`/reports/${reportId}/endorse`, {
+                      method: 'POST',
+                      body: { note: 'Endorsed for local follow-up.' },
+                    })
+                  ),
+              })
+            );
+          }
+
+          actions.appendChild(
+            el('button', {
+              type: 'button',
+              className: 'btn btn-secondary btn-sm',
+              text: t('issue.flag'),
+              onClick: () =>
+                runAction(async () => {
+                  await apiFetch(`/reports/${reportId}/flag`, {
+                    method: 'POST',
+                    body: { reason: 'MISINFORMATION', details: 'Flagged for moderator review.' },
+                  });
+                  showAlert(alertBox, 'Report flagged for moderator review.', 'info');
+                }),
+            })
+          );
+
+          detailBox.appendChild(actions);
+        }
+
+        // Endorsements
+        clearNode(endorsementsBox);
+        if (!report.endorsements || report.endorsements.length === 0) {
+          endorsementsBox.appendChild(el('p', { className: 'muted', text: 'No organisation endorsements yet.' }));
+        } else {
+          for (const end of report.endorsements) {
+            endorsementsBox.appendChild(
+              el('div', { className: 'meta-row' }, [
+                el('span', { className: 'badge badge-supported', text: `Endorsed by ${end.organizationName}` }),
+                el('span', { className: 'muted', text: end.note || '' }),
+              ])
+            );
+          }
+        }
+      }
+
+      async function loadAll() {
+        try {
+          const [repRes, histRes, evRes, comRes] = await Promise.all([
+            apiFetch(`/reports/${encodeURIComponent(reportId)}`, { redirectOn401: false }),
+            apiFetch(`/reports/${encodeURIComponent(reportId)}/history`, { redirectOn401: false }),
+            apiFetch(`/reports/${encodeURIComponent(reportId)}/evidence`, { redirectOn401: false }),
+            apiFetch(`/reports/${encodeURIComponent(reportId)}/comments?limit=50`, { redirectOn401: false }),
+          ]);
+
+          renderDetail(repRes.data);
+
+          clearNode(galleryBox);
+          if (!evRes.data || evRes.data.length === 0) {
+            galleryBox.appendChild(el('p', { className: 'muted', text: 'No evidence uploaded yet.' }));
+          } else {
+            for (const item of evRes.data) {
+              galleryBox.appendChild(
+                el('div', { className: 'evidence-card' }, [
+                  el('img', {
+                    src: resolveMediaUrl(item.publicUrl),
+                    alt: `${item.evidenceType} evidence photo`,
+                  }),
+                  el('div', { className: 'meta-row', style: 'margin-top: 0.4rem;' }, [
+                    el('span', { className: 'badge badge-status', text: item.evidenceType }),
+                    el('span', {
+                      className: 'muted',
+                      text: item.checks?.metadataStripped ? 'EXIF stripped' : '',
+                    }),
+                  ]),
+                ])
+              );
+            }
+          }
+
+          clearNode(timelineBox);
+          if (!histRes.data || histRes.data.length === 0) {
+            timelineBox.appendChild(el('li', { className: 'muted', text: 'Reported — awaiting action.' }));
+          } else {
+            for (const entry of histRes.data) {
+              timelineBox.appendChild(
+                el('li', {}, [
+                  el('strong', { text: `${entry.status} ` }),
+                  el('span', { className: 'muted', text: `(${entry.actorRole}) · ${formatDate(entry.createdAt)}` }),
+                  el('div', { text: entry.reason || '' }),
+                ])
+              );
+            }
+          }
+
+          clearNode(commentsBox);
+          if (!comRes.data || comRes.data.length === 0) {
+            commentsBox.appendChild(el('p', { className: 'muted', text: 'No comments yet.' }));
+          } else {
+            for (const c of comRes.data) {
+              commentsBox.appendChild(
+                el('div', { className: 'card', style: 'margin-bottom: 0.5rem; padding: 0.75rem;' }, [
+                  el('div', { className: 'muted', text: `${c.authorName} · ${formatDate(c.createdAt)}` }),
+                  el('p', { text: c.body, style: 'margin: 0.3rem 0 0;' }),
+                ])
+              );
+            }
+          }
+        } catch (err) {
+          showAlert(alertBox, err.message, 'error');
+        }
+      }
+
+      if (user) {
+        commentForm.classList.remove('hidden');
+        commentForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const bodyInput = document.getElementById('comment-body');
+          const text = bodyInput.value.trim();
+          if (!text) return;
+          await runAction(async () => {
+            await apiFetch(`/reports/${reportId}/comments`, {
+              method: 'POST',
+              body: { body: text },
+            });
+            bodyInput.value = '';
+          });
+        });
+      }
+
+      await loadAll();
+    })();
+  </script>
+</body>
+</html>

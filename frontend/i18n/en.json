@@ -1,0 +1,93 @@
+{
+  "appName": "CivicPulse",
+  "nav": {
+    "feed": "Locality Feed",
+    "scorecard": "Ward Scorecard",
+    "reportNew": "Report Issue",
+    "profile": "Profile",
+    "authority": "Authority Queue",
+    "stakeholder": "Stakeholder Analytics",
+    "admin": "Admin",
+    "notifications": "Notifications",
+    "login": "Log In",
+    "signup": "Sign Up",
+    "logout": "Log Out"
+  },
+  "feed": {
+    "heading": "Civic Issues in Your Ward",
+    "areaLabel": "Ward / Area",
+    "allAreas": "All Wards",
+    "categoryLabel": "Category",
+    "allCategories": "All Categories",
+    "sortLabel": "Sort By",
+    "sortLatest": "Latest",
+    "sortProminent": "Prominent",
+    "loading": "Loading civic reports...",
+    "empty": "No civic reports match your selected filters.",
+    "error": "Could not load reports. Please try again.",
+    "popularUnreviewed": "Popular — Unreviewed",
+    "supports": "Supports",
+    "comments": "Comments",
+    "shares": "Shares",
+    "prev": "Previous",
+    "next": "Next",
+    "viewIssue": "Inspect Issue"
+  },
+  "credibility": {
+    "UNREVIEWED": "Unreviewed",
+    "SUPPORTED": "Supported",
+    "DISPUTED": "Disputed"
+  },
+  "auth": {
+    "loginTitle": "Log In to CivicPulse",
+    "signupTitle": "Create Citizen Account",
+    "email": "Email Address",
+    "password": "Password",
+    "name": "Full Name",
+    "phone": "Phone (optional)",
+    "ward": "Your Ward / Area",
+    "passwordHint": "At least 8 characters, with uppercase, lowercase, number, and symbol.",
+    "submitLogin": "Log In",
+    "submitSignup": "Create Account",
+    "noAccount": "Need an account?",
+    "haveAccount": "Already have an account?"
+  },
+  "reportNew": {
+    "title": "Submit a Civic Issue",
+    "fieldTitle": "Issue Title",
+    "fieldDesc": "Description",
+    "fieldCategory": "Category",
+    "fieldArea": "Ward / Area",
+    "fieldImage": "Before Evidence Photo (JPEG, PNG, or WebP, max 5 MB)",
+    "submit": "Submit Report",
+    "submitting": "Submitting..."
+  },
+  "issue": {
+    "loading": "Loading issue details...",
+    "timeline": "Status Timeline",
+    "evidence": "Evidence Gallery",
+    "comments": "Community Comments",
+    "addComment": "Post Comment",
+    "support": "Support",
+    "share": "Share",
+    "validateConfirm": "Validate: Issue Exists",
+    "validateDispute": "Validate: Dispute Claim",
+    "flag": "Flag Report",
+    "confirmFix": "Confirm Fix",
+    "disputeFix": "Dispute Fix",
+    "reopen": "Reopen Issue",
+    "endorsements": "Organisation Endorsements"
+  },
+  "profile": {
+    "title": "My Profile",
+    "myReports": "My Submitted Reports",
+    "roleRequestTitle": "Request Authority or Stakeholder Role",
+    "notificationsTitle": "Notifications",
+    "notificationsPlaceholder": "Notification feed is available on the Notifications page."
+  },
+  "errors": {
+    "network": "Network error: unable to reach the CivicPulse server.",
+    "forbidden": "You do not have permission for this action.",
+    "rateLimited": "Too many requests. Please wait a moment and try again."
+  }
+}

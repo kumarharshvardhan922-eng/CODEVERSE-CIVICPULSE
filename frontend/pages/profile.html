@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicPulse — Profile</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header id="site-navbar" class="navbar"></header>
+
+  <main class="container">
+    <div id="profile-alert"></div>
+    <section id="profile-summary" class="card">
+      <h1 data-i18n="profile.title">My Profile</h1>
+      <div id="profile-details"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="profile.roleRequestTitle">Request Authority or Stakeholder Role</h2>
+      <form id="role-request-form">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="requestedRole">Requested Role</label>
+            <select id="requestedRole" name="requestedRole">
+              <option value="stakeholder">Stakeholder (NGO / Resident Assoc / Media)</option>
+              <option value="authority">Authority</option>
+            </select>
+          </div>
+          <div class="form-group" id="auth-level-group" style="display: none;">
+            <label for="authorityLevel">Authority Level</label>
+            <select id="authorityLevel" name="authorityLevel">
+              <option value="ward_officer">Ward Officer</option>
+              <option value="department_head">Department Head</option>
+              <option value="commissioner">Commissioner</option>
+              <option value="moderator">Moderator</option>
+            </select>
+          </div>
+        </div>
+        <div id="org-fields" class="grid-2">
+          <div class="form-group">
+            <label for="orgName">Organisation Name</label>
+            <input id="orgName" type="text">
+          </div>
+          <div class="form-group">
+            <label for="orgType">Organisation Type</label>
+            <input id="orgType" type="text" placeholder="NGO / RWA / Media">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="evidenceNote">Verification Note / Credentials</label>
+          <textarea id="evidenceNote" required minlength="5" maxlength="1000"></textarea>
+        </div>
+        <button type="submit" class="btn btn-sm">Submit Role Request</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="profile.notificationsTitle">Notifications</h2>
+      <p class="muted" data-i18n="profile.notificationsPlaceholder">Notification feed is available on the Notifications page.</p>
+      <a href="./notifications.html" class="btn btn-secondary btn-sm" data-i18n="nav.notifications">Notifications</a>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="profile.myReports">My Submitted Reports</h2>
+      <div id="my-reports-list"></div>
+    </section>
+  </main>
+
+  <script src="../config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    (async function () {
+      const user = await window.CivicAuth.initPage({ requireAuth: true });
+      if (!user) return;
+
+      const { el, clearNode, statusBadge, credibilityBadge, showAlert } = window.CivicUI;
+      const { apiFetch } = window.CivicApi;
+      const alertBox = document.getElementById('profile-alert');
+      const detailsBox = document.getElementById('profile-details');
+      const myReportsBox = document.getElementById('my-reports-list');
+      const roleSelect = document.getElementById('requestedRole');
+      const authGroup = document.getElementById('auth-level-group');
+      const orgGroup = document.getElementById('org-fields');
+
+      clearNode(detailsBox);
+      detailsBox.appendChild(el('p', { text: `Name: ${user.name}` }));
+      detailsBox.appendChild(el('p', { text: `Email: ${user.email}` }));
+      detailsBox.appendChild(
+        el('p', {
+          text: `Role: ${user.role}${user.authorityLevel ? ` (${user.authorityLevel})` : ''}`,
+        })
+      );
+
+      roleSelect.addEventListener('change', () => {
+        const isAuth = roleSelect.value === 'authority';
+        authGroup.style.display = isAuth ? 'block' : 'none';
+        orgGroup.style.display = isAuth ? 'none' : 'grid';
+      });
+
+      document.getElementById('role-request-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearNode(alertBox);
+        try {
+          const requestedRole = roleSelect.value;
+          const body = {
+            requestedRole,
+            evidenceNote: document.getElementById('evidenceNote').value.trim(),
+          };
+          if (requestedRole === 'authority') {
+            body.authorityLevel = document.getElementById('authorityLevel').value;
+          } else {
+            body.organization = {
+              name: document.getElementById('orgName').value.trim() || user.name,
+              type: document.getElementById('orgType').value.trim() || 'NGO',
+            };
+          }
+          await apiFetch('/auth/request-role', { method: 'POST', body });
+          showAlert(alertBox, 'Role request submitted for admin review.', 'success');
+        } catch (err) {
+          showAlert(alertBox, err.message, 'error');
+        }
+      });
+
+      try {
+        const feedRes = await apiFetch('/reports?limit=50', { redirectOn401: false });
+        const mine = (feedRes?.data || []).filter((r) => r.createdBy?.id === user.id);
+        clearNode(myReportsBox);
+        if (mine.length === 0) {
+          myReportsBox.appendChild(el('p', { className: 'muted', text: 'You have not submitted any reports yet.' }));
+        } else {
+          for (const r of mine) {
+            myReportsBox.appendChild(
+              el('div', { className: 'meta-row', style: 'padding: 0.4rem 0; border-bottom: 1px solid #e2e8f0;' }, [
+                statusBadge(r.status),
+                credibilityBadge(r.credibility?.state),
+                el('a', { href: `./issue.html?id=${encodeURIComponent(r.id)}`, text: r.title }),
+              ])
+            );
+          }
+        }
+      } catch (err) {
+        showAlert(myReportsBox, err.message, 'error');
+      }
+    })();
+  </script>
+</body>
+</html>

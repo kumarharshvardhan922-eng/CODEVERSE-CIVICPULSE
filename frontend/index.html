@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicPulse — Locality Feed</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header id="site-navbar" class="navbar"></header>
+
+  <main class="container">
+    <section class="card">
+      <h1 data-i18n="feed.heading">Civic Issues in Your Ward</h1>
+      <form id="feed-filters" class="filters-bar">
+        <div class="form-group">
+          <label for="filter-area" data-i18n="feed.areaLabel">Ward / Area</label>
+          <select id="filter-area" name="areaId">
+            <option value="" data-i18n="feed.allAreas">All Wards</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="filter-category" data-i18n="feed.categoryLabel">Category</label>
+          <select id="filter-category" name="category">
+            <option value="" data-i18n="feed.allCategories">All Categories</option>
+            <option value="ROADS">ROADS</option>
+            <option value="WATER">WATER</option>
+            <option value="ELECTRICITY">ELECTRICITY</option>
+            <option value="SANITATION">SANITATION</option>
+            <option value="OTHER">OTHER</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="filter-sort" data-i18n="feed.sortLabel">Sort By</label>
+          <select id="filter-sort" name="sort">
+            <option value="latest" data-i18n="feed.sortLatest">Latest</option>
+            <option value="prominent" data-i18n="feed.sortProminent">Prominent</option>
+          </select>
+        </div>
+      </form>
+    </section>
+
+    <div id="feed-alert"></div>
+    <section id="feed-list" aria-live="polite"></section>
+
+    <div class="pagination">
+      <button type="button" id="prev-page-btn" class="btn btn-secondary" data-i18n="feed.prev" disabled>Previous</button>
+      <span id="page-indicator" class="muted">Page 1</span>
+      <button type="button" id="next-page-btn" class="btn btn-secondary" data-i18n="feed.next" disabled>Next</button>
+    </div>
+  </main>
+
+  <script src="./config.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/i18n.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

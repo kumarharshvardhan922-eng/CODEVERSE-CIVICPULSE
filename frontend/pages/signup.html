@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicPulse — Sign Up</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header id="site-navbar" class="navbar"></header>
+
+  <main class="container">
+    <section class="card" style="max-width: 520px; margin: 1.5rem auto;">
+      <h1 data-i18n="auth.signupTitle">Create Citizen Account</h1>
+      <div id="signup-alert"></div>
+
+      <form id="signup-form">
+        <div class="form-group">
+          <label for="name" data-i18n="auth.name">Full Name</label>
+          <input id="name" name="name" type="text" required minlength="2" maxlength="100" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="email" data-i18n="auth.email">Email Address</label>
+          <input id="email" name="email" type="email" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="phone" data-i18n="auth.phone">Phone (optional)</label>
+          <input id="phone" name="phone" type="text" maxlength="20" autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label for="areaId" data-i18n="auth.ward">Your Ward / Area</label>
+          <select id="areaId" name="areaId">
+            <option value="">Select ward...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="password" data-i18n="auth.password">Password</label>
+          <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+          <small class="muted" data-i18n="auth.passwordHint">At least 8 characters, with uppercase, lowercase, number, and symbol.</small>
+        </div>
+        <button type="submit" id="signup-submit" class="btn" data-i18n="auth.submitSignup">Create Account</button>
+      </form>
+
+      <p class="muted" style="margin-top: 1rem;">
+        <span data-i18n="auth.haveAccount">Already have an account?</span>
+        <a href="./login.html" data-i18n="nav.login">Log In</a>
+        · Want an official or NGO role? Request it from your Profile after signing up.
+      </p>
+    </section>
+  </main>
+
+  <script src="../config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    (async function () {
+      await window.CivicAuth.initPage({ requireAuth: false });
+      const areaSelect = document.getElementById('areaId');
+      const alertBox = document.getElementById('signup-alert');
+      const form = document.getElementById('signup-form');
+      const submitBtn = document.getElementById('signup-submit');
+
+      try {
+        const res = await window.CivicApi.apiFetch('/areas', { redirectOn401: false });
+        for (const a of (res?.data || [])) {
+          areaSelect.appendChild(
+            window.CivicUI.el('option', {
+              value: a.id,
+              text: `Ward ${a.wardNumber}: ${a.name} (${a.city})`,
+            })
+          );
+        }
+      } catch (_err) {}
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        window.CivicUI.clearNode(alertBox);
+        submitBtn.disabled = true;
+        try {
+          const payload = {
+            name: document.getElementById('name').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value,
+          };
+          const phone = document.getElementById('phone').value.trim();
+          const areaId = areaSelect.value;
+          if (phone) payload.phone = phone;
+          if (areaId) payload.areaId = areaId;
+
+          await window.CivicApi.apiFetch('/auth/signup', {
+            method: 'POST',
+            body: payload,
+            redirectOn401: false,
+          });
+          window.location.href = '../index.html';
+        } catch (err) {
+          const detailText = Array.isArray(err.details)
+            ? err.details.map((d) => d.message).join(' | ')
+            : '';
+          window.CivicUI.showAlert(
+            alertBox,
+            detailText ? `${err.message}: ${detailText}` : err.message,
+            'error'
+          );
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
