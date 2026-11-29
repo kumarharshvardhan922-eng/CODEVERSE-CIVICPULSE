@@ -29,6 +29,24 @@
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'Issues by category bar chart');
 
+    const defs = document.createElementNS(ns, 'defs');
+    const grad = document.createElementNS(ns, 'linearGradient');
+    grad.setAttribute('id', 'sunset-bar-grad');
+    grad.setAttribute('x1', '0%');
+    grad.setAttribute('y1', '0%');
+    grad.setAttribute('x2', '100%');
+    grad.setAttribute('y2', '0%');
+    const stop1 = document.createElementNS(ns, 'stop');
+    stop1.setAttribute('offset', '0%');
+    stop1.setAttribute('stop-color', '#F57C00');
+    const stop2 = document.createElementNS(ns, 'stop');
+    stop2.setAttribute('offset', '100%');
+    stop2.setAttribute('stop-color', '#FFC107');
+    grad.appendChild(stop1);
+    grad.appendChild(stop2);
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+
     items.forEach((item, idx) => {
       const y = idx * (barHeight + gap) + 10;
       const barWidth = Math.max(8, Math.round((item.count / maxCount) * 320));
@@ -37,7 +55,7 @@
       label.setAttribute('x', '0');
       label.setAttribute('y', String(y + 19));
       label.setAttribute('font-size', '13');
-      label.setAttribute('fill', '#0f172a');
+      label.setAttribute('fill', '#FFEBD4');
       label.textContent = item.category;
 
       const rect = document.createElementNS(ns, 'rect');
@@ -45,14 +63,15 @@
       rect.setAttribute('y', String(y));
       rect.setAttribute('width', String(barWidth));
       rect.setAttribute('height', String(barHeight));
-      rect.setAttribute('rx', '4');
-      rect.setAttribute('fill', '#1d4ed8');
+      rect.setAttribute('rx', '6');
+      rect.setAttribute('fill', 'url(#sunset-bar-grad)');
 
       const countText = document.createElementNS(ns, 'text');
-      countText.setAttribute('x', String(140 + barWidth));
+      countText.setAttribute('x', String(142 + barWidth));
       countText.setAttribute('y', String(y + 19));
       countText.setAttribute('font-size', '13');
-      countText.setAttribute('fill', '#0f172a');
+      countText.setAttribute('font-weight', '700');
+      countText.setAttribute('fill', '#FCFCFA');
       countText.textContent = String(item.count);
 
       svg.appendChild(label);

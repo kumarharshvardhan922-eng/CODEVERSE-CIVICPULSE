@@ -73,6 +73,80 @@
     );
   }
 
+  /**
+   * Lightweight vanilla scroll-reveal observer + bouncy click micro-interaction.
+   * Safe fallback: if IntersectionObserver is unavailable, elements remain visible.
+   */
+  function initMotionEffects() {
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.btn');
+      if (!btn || btn.disabled) return;
+      btn.classList.add('is-bouncing');
+      window.setTimeout(() => btn.classList.remove('is-bouncing'), 160);
+    });
+
+    if (typeof window.IntersectionObserver !== 'function') return;
+
+    const prefersReduced =
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const io = new window.IntersectionObserver(
+      (entries) => {
+        let batchIdx = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const target = entry.target;
+          target.style.transitionDelay = `${Math.min(batchIdx * 45, 180)}ms`;
+          target.classList.add('reveal-visible');
+          target.classList.remove('reveal-ready');
+          io.unobserve(target);
+          batchIdx += 1;
+        }
+      },
+      { threshold: 0.06, rootMargin: '0px 0px -20px 0px' }
+    );
+
+    const observeNode = (node) => {
+      if (!(node instanceof window.HTMLElement)) return;
+      if (node.dataset.revealObserved) return;
+      node.dataset.revealObserved = '1';
+      const rect = node.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95) {
+        node.classList.add('reveal-visible');
+      } else {
+        node.classList.add('reveal-ready');
+        io.observe(node);
+      }
+    };
+
+    const scanAll = (root = document) => {
+      root.querySelectorAll('.card, .evidence-card').forEach(observeNode);
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => scanAll());
+    } else {
+      scanAll();
+    }
+
+    if (typeof window.MutationObserver === 'function' && document.body) {
+      const mo = new window.MutationObserver((mutations) => {
+        for (const m of mutations) {
+          for (const added of m.addedNodes) {
+            if (!(added instanceof window.HTMLElement)) continue;
+            if (added.matches('.card, .evidence-card')) observeNode(added);
+            scanAll(added);
+          }
+        }
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  initMotionEffects();
+
   window.CivicUI = {
     el,
     clearNode,

@@ -110,7 +110,7 @@
         const img = el('img', {
           src: URL.createObjectURL(file),
           alt: 'Selected evidence preview',
-          style: 'max-width: 260px; max-height: 180px; border-radius: 6px; border: 1px solid #cbd5e1;',
+          style: 'max-width: 260px; max-height: 180px; border-radius: 10px; border: 1px solid var(--color-border-glass); box-shadow: var(--glow-accent);',
         });
         previewBox.appendChild(img);
       });
